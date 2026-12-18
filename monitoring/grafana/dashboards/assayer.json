@@ -1,0 +1,14 @@
+{
+  "title": "Assayer Enterprise Monitoring",
+  "panels": [
+    {
+      "title": "API Status",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "up"
+        }
+      ]
+    }
+  ]
+}
