@@ -24,3 +24,4 @@ docker-compose.yml.before-*
 *.backup
 *.backup-*
 *.before-*
+*.tar.gz
