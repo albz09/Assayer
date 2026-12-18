@@ -13,4 +13,10 @@ python-multipart==0.0.9
 email-validator==2.2.0
 pypdf==5.0.0
 pyjwt==2.9.0
-redis==5.0.1
+redis>=6.1.0
+celery==5.4.0
+packaging
+pytesseract>=0.3.10
+pypdfium2>=4.30.0
+Pillow>=10.0.0
+rapidfuzz>=3.9.0

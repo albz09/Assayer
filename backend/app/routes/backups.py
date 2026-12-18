@@ -174,12 +174,28 @@ def restore_backup(
 
     command = [
         "psql",
+        "--single-transaction",
+        "-v",
+        "ON_ERROR_STOP=1",
         f"--host={settings['host']}",
         f"--port={settings['port']}",
         f"--username={settings['username']}",
         "--dbname",
         settings["database"],
     ]
+
+    stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d_%H-%M-%S")
+    safety = run_command([
+        "pg_dump",
+        f"--host={settings['host']}",
+        f"--port={settings['port']}",
+        f"--username={settings['username']}",
+        "--no-owner", "--no-privileges", "--clean", "--if-exists",
+        settings["database"],
+    ])
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    with open(os.path.join(BACKUP_DIR, f"pre-restore-{stamp}.sql"), "wb") as out:
+        out.write(safety.stdout)
 
     run_command(command, input_data=data)
 

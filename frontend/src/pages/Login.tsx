@@ -132,6 +132,32 @@ export default function Login() {
                 : "Continue"}
           </button>
         </form>
+
+        <p
+          style={{
+            marginTop: 24,
+            fontSize: 12,
+            textAlign: "center",
+            color: "#6b7280",
+          }}
+        >
+          Declaration timestamped on Bitcoin (OpenTimestamps):{" "}
+          <a
+            href="/proof/vitalicet-declaration.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            text
+          </a>{" "}
+          &middot;{" "}
+          <a
+            href="/proof/vitalicet-declaration.txt.ots"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            proof (.ots)
+          </a>
+        </p>
       </div>
     </div>
   );

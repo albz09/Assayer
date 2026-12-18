@@ -31,8 +31,45 @@ class MfaCode(BaseModel):
 
 
 @router.get("/dashboard")
-def dashboard(admin: dict = Depends(admin_required)):
-    return {"status": "online", "user": admin["sub"]}
+def dashboard(
+    admin: dict = Depends(admin_required),
+    db: Session = Depends(get_db),
+):
+    from datetime import datetime, timedelta, timezone
+
+    try:
+        from zoneinfo import ZoneInfo
+
+        tz = ZoneInfo("Australia/Sydney")
+    except Exception:
+        tz = timezone(timedelta(hours=10))
+
+    now_local = datetime.now(tz)
+    start_local = now_local.replace(hour=0, minute=0, second=0, microsecond=0)
+    start_utc = start_local.astimezone(timezone.utc).replace(tzinfo=None)
+
+    runs_ok = db.query(AuditLog).filter(
+        AuditLog.action.like("Assay run%"),
+        AuditLog.status == "SUCCESS",
+    )
+    runs_today = runs_ok.filter(AuditLog.created_at >= start_utc).count()
+    high_today = (
+        db.query(AuditLog)
+        .filter(
+            AuditLog.action == "Assay run (HIGH)",
+            AuditLog.status == "SUCCESS",
+            AuditLog.created_at >= start_utc,
+        )
+        .count()
+    )
+
+    return {
+        "status": "online",
+        "user": admin["sub"],
+        "documents_today": runs_today * 2,
+        "high_risk_today": high_today,
+        "reports_total": runs_ok.count(),
+    }
 
 
 @router.get("/users")

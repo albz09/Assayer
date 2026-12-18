@@ -6,8 +6,9 @@ type AssayReport = {
   risk_level: string;
   similarity_percent: number;
   difference_percent: number;
-  omitted_clauses: { reference_text: string }[];
+  omitted_clauses: { type?: string; reference_text: string }[];
   altered_figures: {
+    type?: string;
     reference_text: string;
     target_text: string;
     reference_values: string[];
@@ -56,18 +57,115 @@ export default function Assay() {
     }
   }
 
-  function downloadReport() {
+  async function downloadReport() {
     if (!report) return;
 
-    const blob = new Blob([JSON.stringify(report, null, 2)], {
-      type: "application/json",
+    const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+      import("jspdf"),
+      import("jspdf-autotable"),
+    ]);
+
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const margin = 40;
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const generated = new Date().toLocaleString("en-AU", {
+      dateStyle: "long",
+      timeStyle: "short",
     });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `assayer-delta-report-${report.assay_id}.json`;
-    link.click();
-    URL.revokeObjectURL(url);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text("Assayer Delta Report", margin, 55);
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(90);
+    doc.text(`Assay ID: ${report.assay_id}`, margin, 75);
+    doc.text(`Generated: ${generated}`, margin, 90);
+    doc.setTextColor(0);
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(14);
+    doc.text(`Risk level: ${report.risk_level.toUpperCase()}`, margin, 120);
+
+    autoTable(doc, {
+      startY: 135,
+      head: [["Similarity", "Difference", "Omissions", "Figure changes"]],
+      body: [[
+        `${report.similarity_percent}%`,
+        `${report.difference_percent}%`,
+        String(report.summary.omissions),
+        String(report.summary.figure_changes),
+      ]],
+      theme: "grid",
+      headStyles: { fillColor: [30, 41, 59] },
+      margin: { left: margin, right: margin },
+    });
+
+    const afterSummary = (doc as any).lastAutoTable.finalY + 25;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(12);
+    doc.text("Omitted or altered clauses", margin, afterSummary);
+
+    if (
+      report.omitted_clauses.length === 0 &&
+      report.altered_figures.length === 0
+    ) {
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.text(
+        "No material omissions or figure changes detected.",
+        margin,
+        afterSummary + 18
+      );
+    } else {
+      const rows = [
+        ...report.omitted_clauses.map((f) => [
+          f.type || "omission",
+          f.reference_text,
+          "Not found",
+        ]),
+        ...report.altered_figures.map((f) => [
+          f.type || "figure change",
+          f.reference_text,
+          f.target_text || "Not found",
+        ]),
+      ];
+
+      autoTable(doc, {
+        startY: afterSummary + 10,
+        head: [["Finding", "Reference Standard", "Target Payload"]],
+        body: rows,
+        theme: "grid",
+        styles: { fontSize: 9, cellPadding: 5, overflow: "linebreak" },
+        headStyles: { fillColor: [30, 41, 59] },
+        columnStyles: {
+          0: { cellWidth: 80 },
+          1: { cellWidth: "auto" },
+          2: { cellWidth: "auto" },
+        },
+        margin: { left: margin, right: margin },
+      });
+    }
+
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8);
+      doc.setTextColor(120);
+      doc.text(
+        "Generated on demand in your browser. Documents and results are not stored on the server.",
+        margin,
+        pageHeight - 25
+      );
+      doc.text(`Page ${i} of ${pages}`, pageWidth - margin, pageHeight - 25, {
+        align: "right",
+      });
+    }
+
+    doc.save(`assayer-delta-report-${report.assay_id}.pdf`);
   }
 
   return (
@@ -134,7 +232,7 @@ export default function Assay() {
               className="button-secondary"
               onClick={downloadReport}
             >
-              Download report
+              Download PDF report
             </button>
           </div>
 

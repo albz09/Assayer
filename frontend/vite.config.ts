@@ -7,13 +7,7 @@ export default defineConfig({
     host: true,
     port: 3000,
     strictPort: true,
-    allowedHosts: [
-      "jabinstallations.com",
-      "www.jabinstallations.com",
-      ".jabinstallations.com",
-      "login.assayer.quest",
-      "login.assayer.quest",
-    ],
+    allowedHosts: ['jabinstallations.com', 'www.jabinstallations.com', '.jabinstallations.com', 'login.assayer.quest', 'login.assayer.quest', 'assayer.quest', 'www.assayer.quest'],
   },
   server: {
     host: true,

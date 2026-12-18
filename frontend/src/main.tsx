@@ -52,9 +52,7 @@ if ("serviceWorker" in navigator) {
       console.warn("Unable to clear stored session:", error);
     }
 
-    if (!window.location.pathname.startsWith("/login")) {
-      window.location.href = "/login";
-    }
+    window.location.replace("/");
   };
 
   const resetIdleTimer = () => {

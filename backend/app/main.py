@@ -3,7 +3,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 import app.models
 from app.database import Base, engine
-from app.routes import admin, assay, auth, backups, library, search
+from app.routes import admin, assay, auth, backups, library, search, services
 
 Base.metadata.create_all(bind=engine)
 
@@ -29,6 +29,7 @@ app.include_router(assay.router)
 app.include_router(library.router)
 app.include_router(search.router)
 app.include_router(backups.router)
+app.include_router(services.router)
 
 
 @app.get("/health")

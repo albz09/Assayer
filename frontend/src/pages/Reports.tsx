@@ -12,7 +12,7 @@ export default function Reports() {
       </header>
 
       <section className="card">
-        <p>No reports have been generated yet.</p>
+        <p>Assay results are generated on demand and are not stored on the server. Run an assay and download the result when it completes.</p>
       </section>
     </>
   );

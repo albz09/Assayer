@@ -1,4 +1,22 @@
+import { useEffect, useState } from "react";
+import api from "../services/api";
+
+type Stats = {
+  documents_today: number;
+  high_risk_today: number;
+  reports_total: number;
+};
+
 export default function Dashboard() {
+  const [stats, setStats] = useState<Stats | null>(null);
+
+  useEffect(() => {
+    api
+      .get("/admin/dashboard")
+      .then((response) => setStats(response.data))
+      .catch(() => setStats(null));
+  }, []);
+
   return (
     <>
       <header className="page-header">
@@ -11,51 +29,31 @@ export default function Dashboard() {
           </p>
         </div>
 
-        <span className="status-pill">● All systems operational</span>
       </header>
 
       <section className="grid">
         <div className="card">
           <div className="stat-label">Documents today</div>
-          <div className="stat-value">0</div>
+          <div className="stat-value">
+            {stats ? stats.documents_today : "–"}
+          </div>
         </div>
 
         <div className="card">
           <div className="stat-label">High-risk findings</div>
-          <div className="stat-value">0</div>
+          <div className="stat-value">
+            {stats ? stats.high_risk_today : "–"}
+          </div>
         </div>
 
         <div className="card">
           <div className="stat-label">Reports generated</div>
-          <div className="stat-value">0</div>
+          <div className="stat-value">
+            {stats ? stats.reports_total : "–"}
+          </div>
         </div>
       </section>
 
-      <section className="card">
-        <h2>Platform status</h2>
-        <table className="table">
-          <tbody>
-            <tr>
-              <td>API service</td>
-              <td>
-                <span className="badge badge-active">Online</span>
-              </td>
-            </tr>
-            <tr>
-              <td>PostgreSQL</td>
-              <td>
-                <span className="badge badge-active">Connected</span>
-              </td>
-            </tr>
-            <tr>
-              <td>Celery worker</td>
-              <td>
-                <span className="badge badge-active">Running</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
     </>
   );
 }

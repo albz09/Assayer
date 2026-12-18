@@ -16,6 +16,7 @@ import LegalSearch from "./pages/LegalSearch";
 import Library from "./pages/Library";
 import Login from "./pages/Login";
 import Reports from "./pages/Reports";
+import Services from "./pages/Services";
 import Users from "./pages/Users";
 import { logout } from "./services/auth";
 
@@ -84,6 +85,11 @@ function Layout({ children }: { children: ReactNode }) {
           {isAdmin && (
             <NavLink className="nav-link" to="/backups">
               Backups
+            </NavLink>
+          )}
+          {isAdmin && (
+            <NavLink className="nav-link" to="/services">
+              Services
             </NavLink>
           )}
         </nav>
@@ -214,6 +220,16 @@ export default function App() {
             <AdminRoute>
               <Layout>
                 <Backups />
+              </Layout>
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="/services"
+          element={
+            <AdminRoute>
+              <Layout>
+                <Services />
               </Layout>
             </AdminRoute>
           }

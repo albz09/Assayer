@@ -1,0 +1,6 @@
+VITALICET™ PRIORITY AND AUTHORSHIP DECLARATION
+Title: Vitalicet™ Trajectory Verification and Procedural Auditing Framework
+Author & Principal: Ray Carter, 233 College Rd, Bathurst NSW 2795, Australia
+Declared: 14 November 2026
+Timestamped: 18 December 2026
+Declaration: Vitalicet (derived from the Latin vita licet) is a proprietary first-principles trajectory-verification, procedural-rationalisation, and capacity-auditing framework developed by Ray Carter. All methodology, architectural concepts, and public implementations deployed across assayer.quest and bathurstsewer.com are protected under Australian and international copyright law. © 2026 Vitalicet™ — All Rights Reserved.
